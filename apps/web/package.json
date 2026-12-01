@@ -32,7 +32,7 @@
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
-    "@hookform/resolvers": "^7.0.8",
+    "@hookform/resolvers": "^7.0.9",
     "@parkcore/api-client": "workspace:*",
     "@tanstack/react-query": "^5.108.3",
     "class-variance-authority": "^0.7.1",
