@@ -78,7 +78,7 @@ describe('owner parking list', () => {
     renderParkings();
 
     expect(await screen.findByText('Limited spaces')).toBeTruthy();
-    expect(screen.getByText('Visible in directory')).toBeTruthy();
+    expect(screen.getByText('Marked to publish')).toBeTruthy();
     expect(
       screen.getByRole('progressbar', {
         name: '2 of 12 occupied, 10 open (25%).',
