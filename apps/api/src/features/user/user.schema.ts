@@ -42,7 +42,7 @@ export const updateProfileSchema = z
       .openapi({ description: 'Profile photo URL', example: 'https://example.com/me.jpg' }),
   })
   .refine((data) => Object.keys(data).length > 0, {
-    message: 'At least one field must be provided',
+    error: 'At least one field must be provided',
   });
 
 export const userResponseSchema = z
