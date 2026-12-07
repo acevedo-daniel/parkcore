@@ -95,7 +95,7 @@ describe('parking repository capacity updates', () => {
             {
               isActive: true,
               isListed: true,
-              owner: { kind: { in: ['OWNER', 'SHOWCASE'] } },
+              owner: { kind: 'SHOWCASE' },
             },
             { currency: 'ARS' },
           ],

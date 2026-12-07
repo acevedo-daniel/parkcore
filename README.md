@@ -33,7 +33,7 @@ The public catalog uses a stable fictional `SHOWCASE` scenario. The in-app demo 
 ## Key capabilities
 
 - **Public discovery:** Search and filter active parking facilities by address and hourly rate.
-- **Parking lifecycle:** Owners manage facilities and control whether they are active, publicly visible, and eligible for new check-ins.
+- **Parking lifecycle:** Owners manage facilities and control whether they are active and eligible for new check-ins. In this demo, public discovery lists only the fictional SHOWCASE facilities.
 - **Session operations:** Check vehicles in, monitor active sessions, complete or cancel stays, and review session history.
 - **Vehicle recognition:** Normalize license plates and reuse parking-scoped vehicle identity across repeat visits.
 - **Pricing snapshots:** Store the hourly rate and currency at check-in so completed totals remain historically correct.

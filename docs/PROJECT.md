@@ -93,7 +93,7 @@ ParkCore does not include:
 - active parkings may accept new check-ins and can appear publicly when listed and owned by an eligible identity;
 - inactive parkings remain visible to their owner but are hidden from public discovery and reject new check-ins.
 
-`Parking.isListed` is independent publication state. Public discovery includes only parking owned by `OWNER` or `SHOWCASE` identities when `isListed=true` and `isActive=true`. DEMO-owned parking is never public. Public responses expose a restrained showcase marker, derived availability, available spaces, occupancy, and next opening without exposing owner identity or credentials.
+`Parking.isListed` is stored publication state. Public discovery includes only parking owned by `SHOWCASE` identities when `isListed=true` and `isActive=true`. OWNER and DEMO identities can store `isListed`, but in this demo it never publishes their parking. Public responses expose a restrained showcase marker, derived availability, available spaces, occupancy, and next opening without exposing owner identity or credentials.
 
 Protected owner parking responses also expose the server-derived operational snapshot: active session count, free capacity, occupancy percentage, schedule open state, availability state including `PAUSED`, and the next opening when the facility is scheduled and currently closed. The snapshot is calculated from active sessions scoped to the facility and is returned by owner listing, create, and update operations.
 

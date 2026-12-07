@@ -25,7 +25,7 @@ export type OwnerParkingRecord = ParkingWithActiveSessionCount;
 const publicVisibilityWhere: Prisma.ParkingWhereInput = {
   isActive: true,
   isListed: true,
-  owner: { kind: { in: ['OWNER', 'SHOWCASE'] } },
+  owner: { kind: 'SHOWCASE' },
 };
 
 export const create = async (data: Prisma.ParkingCreateInput): Promise<OwnerParkingRecord> => {

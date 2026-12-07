@@ -203,10 +203,10 @@ export const createParkingSchema = z
       .boolean()
       .default(true)
       .openapi({ description: 'Whether the parking is open all day' }),
-    isListed: z
-      .boolean()
-      .default(false)
-      .openapi({ description: 'Whether the facility is listed in public discovery' }),
+    isListed: z.boolean().default(false).openapi({
+      description:
+        'Owner preference to list the facility; public discovery in this demo includes only SHOWCASE facilities',
+    }),
   })
   .superRefine(validateScheduleShape)
   .openapi('CreateParkingRequest');
@@ -219,10 +219,10 @@ export const updateParkingSchema = z
       .boolean()
       .optional()
       .openapi({ description: 'Whether the parking accepts check-ins' }),
-    isListed: z
-      .boolean()
-      .optional()
-      .openapi({ description: 'Whether the facility is listed in public discovery' }),
+    isListed: z.boolean().optional().openapi({
+      description:
+        'Owner preference to list the facility; public discovery in this demo includes only SHOWCASE facilities',
+    }),
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided',
@@ -320,7 +320,10 @@ export const parkingResponseSchema = z
     is24Hours: z.boolean().openapi({ description: 'Whether the parking is open all day' }),
     opensAt: z.string().nullable().openapi({ description: 'Local opening time in HH:mm' }),
     closesAt: z.string().nullable().openapi({ description: 'Local closing time in HH:mm' }),
-    isListed: z.boolean().openapi({ description: 'Whether the facility is publicly listed' }),
+    isListed: z.boolean().openapi({
+      description:
+        'Owner preference to list the facility; public discovery in this demo includes only SHOWCASE facilities',
+    }),
     activeSessionCount: z
       .int()
       .nonnegative()
