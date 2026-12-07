@@ -2045,7 +2045,7 @@ export interface components {
             opensAt: string | null;
             /** @description Local closing time in HH:mm */
             closesAt: string | null;
-            /** @description Whether the facility is publicly listed */
+            /** @description Owner preference to list the facility; public discovery in this demo includes only SHOWCASE facilities */
             isListed: boolean;
             /** @description Current active sessions in this facility */
             activeSessionCount: number;
@@ -2138,7 +2138,7 @@ export interface components {
             /** @description Local closing time in HH:mm */
             closesAt?: string | null;
             /**
-             * @description Whether the facility is listed in public discovery
+             * @description Owner preference to list the facility; public discovery in this demo includes only SHOWCASE facilities
              * @default false
              */
             isListed: boolean;
@@ -2294,7 +2294,7 @@ export interface components {
             closesAt?: string | null;
             /** @description Whether the parking accepts check-ins */
             isActive?: boolean;
-            /** @description Whether the facility is listed in public discovery */
+            /** @description Owner preference to list the facility; public discovery in this demo includes only SHOWCASE facilities */
             isListed?: boolean;
         };
         AnalyticsSummaryResponse: {

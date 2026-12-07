@@ -788,7 +788,7 @@
           },
           "isListed": {
             "type": "boolean",
-            "description": "Whether the facility is publicly listed"
+            "description": "Owner preference to list the facility; public discovery in this demo includes only SHOWCASE facilities"
           },
           "activeSessionCount": {
             "type": "integer",
@@ -968,7 +968,7 @@
           "isListed": {
             "type": "boolean",
             "default": false,
-            "description": "Whether the facility is listed in public discovery"
+            "description": "Owner preference to list the facility; public discovery in this demo includes only SHOWCASE facilities"
           }
         },
         "required": [
@@ -1290,7 +1290,7 @@
           },
           "isListed": {
             "type": "boolean",
-            "description": "Whether the facility is listed in public discovery"
+            "description": "Owner preference to list the facility; public discovery in this demo includes only SHOWCASE facilities"
           }
         },
         "additionalProperties": false

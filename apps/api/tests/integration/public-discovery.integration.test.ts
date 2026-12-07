@@ -69,11 +69,12 @@ describe('public discovery integration', () => {
         },
       });
 
-    const available = await createParking(owner.id, 'Alpha Available');
-    const limited = await createParking(owner.id, 'Beta Limited');
-    const full = await createParking(owner.id, 'Gamma Full', { capacity: 1 });
-    const unlisted = await createParking(owner.id, 'Hidden Unlisted', { isListed: false });
-    const paused = await createParking(owner.id, 'Paused Facility', { isActive: false });
+    const available = await createParking(showcase.id, 'Alpha Available');
+    const limited = await createParking(showcase.id, 'Beta Limited');
+    const full = await createParking(showcase.id, 'Gamma Full', { capacity: 1 });
+    const unlisted = await createParking(showcase.id, 'Hidden Unlisted', { isListed: false });
+    const paused = await createParking(showcase.id, 'Paused Facility', { isActive: false });
+    const ownerParking = await createParking(owner.id, 'Alpha Owner Listed');
     const demoParking = await createParking(demo.id, 'Demo Facility');
     const showcaseParking = await createParking(showcase.id, 'Showcase Facility');
 
@@ -113,7 +114,7 @@ describe('public discovery integration', () => {
       availabilityState: 'LIMITED',
       availableSpaces: 1,
       isOpen: true,
-      isShowcase: false,
+      isShowcase: true,
       occupancyPercent: 80,
     });
     expect(secondPageBody.data[0]).not.toHaveProperty('ownerId');
@@ -127,6 +128,9 @@ describe('public discovery integration', () => {
     await expect(request(app).get(`/parkings/${demoParking.id}`)).resolves.toMatchObject({
       status: 404,
     });
+    await expect(request(app).get(`/parkings/${ownerParking.id}`)).resolves.toMatchObject({
+      status: 404,
+    });
 
     const availableNow = await request(app).get(`/parkings?search=${search}&availableNow=true`);
     const availableNowBody = availableNow.body as unknown as PublicListBody;
@@ -136,6 +140,53 @@ describe('public discovery integration', () => {
       showcaseParking.id,
       limited.id,
     ]);
+  });
+
+  it('excludes active listed OWNER facilities from public discovery', async () => {
+    const suffix = randomUUID();
+    const owner = await prisma.user.create({
+      data: {
+        email: `listed-owner-${suffix}@parkcore.test`,
+        passwordHash: 'test-hash',
+        kind: 'OWNER',
+        name: 'Listed',
+        lastName: 'Owner',
+        timezone: 'America/Argentina/Buenos_Aires',
+      },
+    });
+    userIds.push(owner.id);
+
+    const ownerParking = await prisma.parking.create({
+      data: {
+        title: `Owner Listed ${suffix}`,
+        neighborhood: 'Palermo',
+        address: `Owner Listed ${suffix} Street`,
+        hourlyRateCents: 1500,
+        currency: 'USD',
+        capacity: 5,
+        lat: -34.6037,
+        lng: -58.3816,
+        isActive: true,
+        isListed: true,
+        is24Hours: true,
+        owner: { connect: { id: owner.id } },
+      },
+    });
+
+    const listResponse = await request(app).get('/parkings?limit=100');
+    const listBody = listResponse.body as unknown as PublicListBody;
+    expect(listResponse.status).toBe(200);
+    expect(listBody.data.map(({ id }) => id)).not.toContain(ownerParking.id);
+
+    const searchResponse = await request(app).get(`/parkings?search=${encodeURIComponent(suffix)}`);
+    const searchBody = searchResponse.body as unknown as PublicListBody;
+    expect(searchResponse.status).toBe(200);
+    expect(searchBody.data).toEqual([]);
+    expect(searchBody.meta.total).toBe(0);
+
+    await expect(request(app).get(`/parkings/${ownerParking.id}`)).resolves.toMatchObject({
+      status: 404,
+    });
   });
 
   it('requires currency context for public price ranges', async () => {
