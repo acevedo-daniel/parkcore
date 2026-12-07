@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { ConsoleMessage, Page } from '@playwright/test';
 
 import { expect, test } from './fixtures';
 
@@ -109,6 +109,18 @@ async function expectNoHorizontalOverflow(page: Page, label: string) {
   );
 }
 
+async function expectShowcaseCardsLoaded(page: Page) {
+  const results = page.getByRole('region', { name: 'Parking results' });
+  await expect(results).toBeVisible();
+  await expect(results.getByText('Demo', { exact: true })).toHaveCount(5);
+  const photos = results.getByRole('img', { name: / parking facility$/ });
+  await expect(photos).toHaveCount(5);
+  for (const photo of await photos.all()) {
+    await photo.scrollIntoViewIfNeeded();
+    await expect(photo).not.toHaveJSProperty('naturalWidth', 0);
+  }
+}
+
 async function formatMoney(page: Page, cents: number, currency: string) {
   return page.evaluate(
     ({ cents: amountInCents, currency: currencyCode }) =>
@@ -141,11 +153,11 @@ function sessionIdFromHref(href: string | null) {
 }
 
 test('proves the isolated canonical demo stay journey', async ({ page }, testInfo) => {
-  const consoleErrors: string[] = [];
+  const consoleErrors: ConsoleMessage[] = [];
   const pageErrors: string[] = [];
   const requestFailures: string[] = [];
   page.on('console', (message) => {
-    if (message.type() === 'error') consoleErrors.push(message.text());
+    if (message.type() === 'error') consoleErrors.push(message);
   });
   page.on('pageerror', (error) => {
     pageErrors.push(error.message);
@@ -189,9 +201,7 @@ test('proves the isolated canonical demo stay journey', async ({ page }, testInf
   await expect(
     page.getByRole('heading', { exact: true, name: 'Facilities with clear information.' }),
   ).toBeVisible();
-  const publicResults = page.getByRole('region', { name: 'Parking results' });
-  await expect(publicResults).toBeVisible();
-  await expect(publicResults.getByText('Demo', { exact: true })).toHaveCount(5);
+  await expectShowcaseCardsLoaded(page);
   await expectNoHorizontalOverflow(page, 'public catalog before demo');
 
   await page.setViewportSize({ height: 844, width: 390 });
@@ -222,6 +232,8 @@ test('proves the isolated canonical demo stay journey', async ({ page }, testInf
     page.getByRole('heading', { exact: true, name: 'Operations overview.' }),
   ).toBeVisible();
 
+  const refreshOverview = page.getByRole('button', { exact: true, name: 'Refresh data' });
+  await expect(refreshOverview).toBeEnabled();
   await page.locator('.owner-mobile-nav').getByRole('link', { name: 'Profile' }).click();
   await expect(page).toHaveURL(/\/app\/profile$/);
   const ownerProfileAppearance = page.locator(
@@ -233,6 +245,7 @@ test('proves the isolated canonical demo stay journey', async ({ page }, testInf
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
   await page.locator('.owner-mobile-nav').getByRole('link', { name: 'Home' }).click();
   await expect(page).toHaveURL(/\/app$/);
+  await expect(refreshOverview).toBeEnabled();
 
   const publicListingBeforeOperations = await readPublicParkingList(page, apiBaseUrl, webOrigin);
   expect(publicListingBeforeOperations.meta.total).toBe(5);
@@ -246,9 +259,7 @@ test('proves the isolated canonical demo stay journey', async ({ page }, testInf
   await expect(
     page.getByRole('heading', { exact: true, name: 'Facilities with clear information.' }),
   ).toBeVisible();
-  await expect(
-    page.getByRole('region', { name: 'Parking results' }).getByText('Demo', { exact: true }),
-  ).toHaveCount(5);
+  await expectShowcaseCardsLoaded(page);
 
   const ownedParkingsResponse = await page.request.get(`${apiBaseUrl}/parkings/me`, { headers });
   expect(ownedParkingsResponse.status()).toBe(200);
@@ -527,8 +538,19 @@ test('proves the isolated canonical demo stay journey', async ({ page }, testInf
 
   await page.getByRole('link', { exact: true, name: 'History' }).click();
   await expect(page).toHaveURL(new RegExp(`/app/parkings/${central.id}/sessions$`));
+  await expect(page.getByRole('button', { exact: true, name: 'Refresh history' })).toBeEnabled();
   const historySearch = page.getByLabel('Search plate', { exact: true });
+  const filteredHistoryResponse = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return (
+      url.pathname === `/parkings/${central.id}/sessions` &&
+      url.searchParams.get('plate') === 'CC004'
+    );
+  });
   await historySearch.fill('CC004');
+  const filteredHistory = await filteredHistoryResponse;
+  expect(filteredHistory.status()).toBe(200);
+  expect(await filteredHistory.finished()).toBeNull();
   const historySessionLink = page.getByRole('link', { name: 'Open session for CC004' }).first();
   await expect(historySessionLink).toBeVisible();
   await expect(historySessionLink).toContainText('Completed');
@@ -557,9 +579,15 @@ test('proves the isolated canonical demo stay journey', async ({ page }, testInf
     page.getByRole('heading', { name: 'No spaces available', exact: true }),
   ).toBeVisible();
   await expect(page.getByRole('button', { exact: true, name: 'Check in' })).toBeDisabled();
+  const refreshActiveStays = page.getByRole('button', {
+    exact: true,
+    name: 'Refresh active stays',
+  });
+  await expect(refreshActiveStays).toBeEnabled();
   await page.goto(`/app/parkings/${paused.id}`);
   await expect(page.getByRole('heading', { name: 'Parking paused', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { exact: true, name: 'Check in' })).toBeDisabled();
+  await expect(refreshActiveStays).toBeEnabled();
 
   await page.goto(`/app/parkings/${central.id}`);
   await expect(page.getByRole('button', { exact: true, name: 'Check in' })).toBeEnabled();
@@ -612,9 +640,17 @@ test('proves the isolated canonical demo stay journey', async ({ page }, testInf
     availabilityState: 'AVAILABLE',
   });
 
-  const unexpectedConsoleErrors = consoleErrors.filter(
-    (message) => !message.includes('status of 409 (Conflict)'),
+  // Chromium can omit the reason phrase for the expected duplicate check-in response.
+  const duplicateCheckInErrorIndex = consoleErrors.findIndex(
+    (message) =>
+      message.location().url === duplicateResponse.url() &&
+      /^Failed to load resource: the server responded with a status of 409 \((?:Conflict)?\)$/.test(
+        message.text(),
+      ),
   );
+  const unexpectedConsoleErrors = consoleErrors
+    .filter((_, index) => index !== duplicateCheckInErrorIndex)
+    .map((message) => message.text());
   expect(pageErrors, 'deployed page errors').toEqual([]);
   expect(unexpectedConsoleErrors, 'deployed console errors').toEqual([]);
   expect(requestFailures, 'deployed request failures').toEqual([]);
