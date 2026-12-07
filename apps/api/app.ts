@@ -6,6 +6,7 @@ import { mountApiDocs } from './src/config/api-docs.js';
 import { createCorsOriginValidator } from './src/config/cors.js';
 import { env } from './src/config/env.js';
 import { generateOpenApiDocument } from './src/config/openapi.js';
+import { createApiRateLimiter } from './src/config/rate-limit.js';
 import { NotFoundError } from './src/errors/index.js';
 import { errorHandler } from './src/middlewares/error-handler.middleware.js';
 import { requestLogger } from './src/middlewares/logger.middleware.js';
@@ -46,6 +47,8 @@ app.get('/', (_req, res) => {
     service: 'parkcore-api',
   });
 });
+
+app.use(createApiRateLimiter());
 
 app.use('/users', userRouter);
 app.use('/parkings', parkingRouter);
