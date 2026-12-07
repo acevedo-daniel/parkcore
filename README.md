@@ -4,9 +4,11 @@
 
 > A bilingual demo app for everyday parking operations.
 
-ParkCore lets owners manage facilities, check vehicles in, follow active stays, and complete or cancel them using the rate recorded at check-in. Visitors can browse facilities listed for public discovery.
+ParkCore lets owners manage facilities, check vehicles in, follow active stays, and complete or cancel them using the rate recorded at check-in. Visitors can browse a public catalog of fictional sample facilities.
 
 **[Open the live demo](https://parkcore-app.vercel.app/)**
+
+The API runs on a free Render instance that sleeps when idle, so the first request after a quiet period can take up to a minute.
 
 The public catalog uses a stable fictional `SHOWCASE` scenario. The in-app demo creates an isolated four-hour `DEMO` workspace for owner workflows. Its facilities never appear in public discovery.
 
@@ -14,25 +16,25 @@ The public catalog uses a stable fictional `SHOWCASE` scenario. The in-app demo 
 
 ### Public discovery
 
-| Landing page                                                                                                | Public catalog                                                                                                             |
-| ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| ![ParkCore Spanish-first public landing page with parking cost estimator](docs/screenshots/public-home.png) | ![ParkCore public parking catalog with fictional Demo facilities, search and filters](docs/screenshots/public-catalog.png) |
+| Landing page                                                                                                         | Public catalog                                                                                                                                  |
+| -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![ParkCore Spanish landing page with the parking cost estimator in the dark theme](docs/screenshots/public-home.png) | ![ParkCore Spanish public catalog of fictional Demo facilities with availability badges in the dark theme](docs/screenshots/public-catalog.png) |
 
 ### Owner operations
 
-![ParkCore Spanish owner operations overview with live occupancy and active sessions in the light theme](docs/screenshots/owner-parking-overview.png)
+![ParkCore Spanish owner operations overview with live occupancy, daily revenue, and attention items in the dark theme](docs/screenshots/owner-parking-overview.png)
 
-![ParkCore Spanish Central Corrientes parking operation with active sessions in the light theme](docs/screenshots/owner-parking-operation.png)
+![ParkCore Spanish Central Corrientes parking operation with occupancy and active stays in the light theme](docs/screenshots/owner-parking-operation.png)
 
-![ParkCore Spanish Central Corrientes parking operation with active sessions in the dark theme](docs/screenshots/owner-parking-operation-dark.png)
+![ParkCore Spanish Central Corrientes parking operation with occupancy and active stays in the dark theme](docs/screenshots/owner-parking-operation-dark.png)
 
-| Vehicle check-in                                                                                                                  | Checkout summary                                                                                                               |
-| --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| ![ParkCore Spanish owner check-in sheet with a fictional vehicle and optional visitor fields](docs/screenshots/check-in-flow.png) | ![ParkCore completed Spanish checkout receipt with the confirmed rate and final amount](docs/screenshots/checkout-summary.png) |
+| Vehicle check-in                                                                                                                    | Checkout summary                                                                                                                         |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| ![ParkCore Spanish check-in sheet recognizing a fictional registered vehicle in the dark theme](docs/screenshots/check-in-flow.png) | ![ParkCore Spanish operational receipt with the recorded rate and final amount in the dark theme](docs/screenshots/checkout-summary.png) |
 
 ## Key capabilities
 
-- **Public discovery:** Search and filter active parking facilities by address and hourly rate.
+- **Public discovery:** Search facilities by name, neighborhood, or address, and filter by currency, hourly rate, and current availability.
 - **Parking lifecycle:** Owners manage facilities and control whether they are active and eligible for new check-ins. In this demo, public discovery lists only the fictional SHOWCASE facilities.
 - **Session operations:** Check vehicles in, monitor active sessions, complete or cancel stays, and review session history.
 - **Vehicle recognition:** Normalize license plates and reuse parking-scoped vehicle identity across repeat visits.

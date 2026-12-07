@@ -2,6 +2,7 @@ import 'dotenv/config';
 
 import { randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,8 +10,23 @@ import { prisma } from '../config/prisma.js';
 import { env } from '../config/env.js';
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
-const packageManager = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
 const timezone = 'America/Argentina/Buenos_Aires';
+
+function resolvePackageManager(): string {
+  if (process.platform !== 'win32') return 'pnpm';
+  for (const directory of (process.env.PATH ?? '').split(path.delimiter)) {
+    if (!directory) continue;
+    for (const candidate of [
+      path.join(directory, 'node_modules', 'pnpm', 'pnpm.exe'),
+      path.join(directory, 'pnpm.exe'),
+    ]) {
+      if (existsSync(candidate)) return candidate;
+    }
+  }
+  return 'pnpm';
+}
+
+const packageManager = resolvePackageManager();
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {
@@ -23,7 +39,7 @@ function runCleanupCommand(): void {
     cwd: repositoryRoot,
     encoding: 'utf8',
     env: process.env,
-    shell: process.platform === 'win32',
+    windowsHide: true,
   });
 
   if (result.stdout) process.stdout.write(result.stdout);

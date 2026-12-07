@@ -9,7 +9,7 @@ const fillTokens = ['<', '(FILL|OPTIONAL)', '[:>]'].join('');
 const templateHeader = `^(# )?${'TEMPLATE'} `;
 const templateStatus = `^${'status:'} ${'template'}$`;
 const pattern = `${fillTokens}|${templateHeader}|${templateStatus}`;
-const excludedPaths = [':!.agents/', ':!.claude/', ':!*.template.*'];
+const excludedPaths = [':!*.template.*'];
 
 export function checkPlaceholders(rootDirectory = repositoryRoot) {
   const result = spawnSync('git', ['grep', '-nE', pattern, '--', '.', ...excludedPaths], {
