@@ -16,7 +16,7 @@ export const analyticsQuerySchema = z
       .number()
       .int()
       .refine((value) => value === 7 || value === 30, {
-        message: 'Days must be 7 or 30',
+        error: 'Days must be 7 or 30',
       })
       .default(30)
       .openapi({ description: 'Number of days in the analytics window', example: 30 }),
