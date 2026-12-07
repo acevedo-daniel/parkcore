@@ -32,6 +32,16 @@ const envSchema = z
     DATABASE_URL: z.string({ error: 'Required' }).min(1, { error: 'Required' }),
     JWT_SECRET: z.string({ error: 'Required' }).min(32, { error: 'Min 32 chars' }),
     JWT_EXPIRES_IN: z.string({ error: 'Required' }).default('24h'),
+    API_RATE_LIMIT_MAX: z.coerce
+      .number({ error: 'Invalid API_RATE_LIMIT_MAX' })
+      .int()
+      .positive()
+      .default(300),
+    API_RATE_LIMIT_WINDOW_MS: z.coerce
+      .number({ error: 'Invalid API_RATE_LIMIT_WINDOW_MS' })
+      .int()
+      .positive()
+      .default(60 * 1000),
     AUTH_RATE_LIMIT_MAX: z.coerce
       .number({ error: 'Invalid AUTH_RATE_LIMIT_MAX' })
       .int()

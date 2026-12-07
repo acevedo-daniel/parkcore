@@ -35,24 +35,26 @@ Real `.env` files are ignored by Git. Copy the examples and keep non-development
 
 `apps/api/.env` contains the local API runtime configuration.
 
-| Variable                             | Required locally | Purpose                                                                  |
-| ------------------------------------ | :--------------: | ------------------------------------------------------------------------ |
-| `NODE_ENV`                           |        No        | Runtime mode; local example uses `development`.                          |
-| `PORT`                               |        No        | API port; defaults to `3000`.                                            |
-| `CORS_ORIGINS`                       |        No        | Allowed browser origins; local example permits the Vite origin.          |
-| `JWT_SECRET`                         |       Yes        | Access-token signing secret. Use the example only for local development. |
-| `JWT_EXPIRES_IN`                     |        No        | Access-token lifetime; default is `24h`.                                 |
-| `AUTH_RATE_LIMIT_MAX`                |        No        | Maximum authentication requests per rate-limit window.                   |
-| `AUTH_RATE_LIMIT_WINDOW_MS`          |        No        | Authentication rate-limit window duration.                               |
-| `DEMO_CREATION_RATE_LIMIT_MAX`       |        No        | Maximum isolated demo sandbox creations per rate-limit window.           |
-| `DEMO_CREATION_RATE_LIMIT_WINDOW_MS` |        No        | Isolated demo creation rate-limit window duration.                       |
-| `DEMO_CLEANUP_BATCH_SIZE`            |        No        | Maximum expired DEMO owners removed per cleanup operation.               |
-| `DEMO_RESET_RATE_LIMIT_MAX`          |        No        | Maximum demo resets per rate-limit window.                               |
-| `DEMO_RESET_RATE_LIMIT_WINDOW_MS`    |        No        | Demo reset rate-limit window duration.                                   |
-| `LOG_LEVEL`                          |        No        | Pino log level.                                                          |
-| `LOG_PRETTY`                         |        No        | Enables readable local logging.                                          |
-| `ENABLE_API_DOCS`                    |        No        | Controls the API reference outside the normal development behavior.      |
-| `DATABASE_URL`                       |       Yes        | PostgreSQL connection used by Prisma and the API.                        |
+| Variable                             | Required locally | Purpose                                                                                               |
+| ------------------------------------ | :--------------: | ----------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                           |        No        | Runtime mode; local example uses `development`.                                                       |
+| `PORT`                               |        No        | API port; defaults to `3000`.                                                                         |
+| `CORS_ORIGINS`                       |        No        | Allowed browser origins; local example permits the Vite origin.                                       |
+| `JWT_SECRET`                         |       Yes        | Access-token signing secret. Use the example only for local development.                              |
+| `JWT_EXPIRES_IN`                     |        No        | Access-token lifetime; default is `24h`.                                                              |
+| `API_RATE_LIMIT_MAX`                 |        No        | Maximum API requests per client per rate-limit window, applied to every route except health and root. |
+| `API_RATE_LIMIT_WINDOW_MS`           |        No        | API-wide rate-limit window duration.                                                                  |
+| `AUTH_RATE_LIMIT_MAX`                |        No        | Maximum authentication requests per rate-limit window.                                                |
+| `AUTH_RATE_LIMIT_WINDOW_MS`          |        No        | Authentication rate-limit window duration.                                                            |
+| `DEMO_CREATION_RATE_LIMIT_MAX`       |        No        | Maximum isolated demo sandbox creations per rate-limit window.                                        |
+| `DEMO_CREATION_RATE_LIMIT_WINDOW_MS` |        No        | Isolated demo creation rate-limit window duration.                                                    |
+| `DEMO_CLEANUP_BATCH_SIZE`            |        No        | Maximum expired DEMO owners removed per cleanup operation.                                            |
+| `DEMO_RESET_RATE_LIMIT_MAX`          |        No        | Maximum demo resets per rate-limit window.                                                            |
+| `DEMO_RESET_RATE_LIMIT_WINDOW_MS`    |        No        | Demo reset rate-limit window duration.                                                                |
+| `LOG_LEVEL`                          |        No        | Pino log level.                                                                                       |
+| `LOG_PRETTY`                         |        No        | Enables readable local logging.                                                                       |
+| `ENABLE_API_DOCS`                    |        No        | Controls the API reference outside the normal development behavior.                                   |
+| `DATABASE_URL`                       |       Yes        | PostgreSQL connection used by Prisma and the API.                                                     |
 
 The local example points `DATABASE_URL` to the PostgreSQL container started by `pnpm docker:up`.
 

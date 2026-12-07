@@ -5,32 +5,28 @@ function buildRateLimitMessage() {
   return { error: true, message: 'Too many requests, try again later' };
 }
 
-export function createAuthRateLimiter() {
+function buildRateLimiter(windowMs: number, limit: number) {
   return rateLimit({
-    windowMs: env.AUTH_RATE_LIMIT_WINDOW_MS,
-    limit: env.AUTH_RATE_LIMIT_MAX,
+    windowMs,
+    limit,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     message: buildRateLimitMessage(),
   });
+}
+
+export function createApiRateLimiter() {
+  return buildRateLimiter(env.API_RATE_LIMIT_WINDOW_MS, env.API_RATE_LIMIT_MAX);
+}
+
+export function createAuthRateLimiter() {
+  return buildRateLimiter(env.AUTH_RATE_LIMIT_WINDOW_MS, env.AUTH_RATE_LIMIT_MAX);
 }
 
 export function createDemoResetRateLimiter() {
-  return rateLimit({
-    windowMs: env.DEMO_RESET_RATE_LIMIT_WINDOW_MS,
-    limit: env.DEMO_RESET_RATE_LIMIT_MAX,
-    standardHeaders: 'draft-8',
-    legacyHeaders: false,
-    message: buildRateLimitMessage(),
-  });
+  return buildRateLimiter(env.DEMO_RESET_RATE_LIMIT_WINDOW_MS, env.DEMO_RESET_RATE_LIMIT_MAX);
 }
 
 export function createDemoCreationRateLimiter() {
-  return rateLimit({
-    windowMs: env.DEMO_CREATION_RATE_LIMIT_WINDOW_MS,
-    limit: env.DEMO_CREATION_RATE_LIMIT_MAX,
-    standardHeaders: 'draft-8',
-    legacyHeaders: false,
-    message: buildRateLimitMessage(),
-  });
+  return buildRateLimiter(env.DEMO_CREATION_RATE_LIMIT_WINDOW_MS, env.DEMO_CREATION_RATE_LIMIT_MAX);
 }
